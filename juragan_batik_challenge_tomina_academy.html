@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juragan Batik Challenge - Tomina Academy</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tomina: {
+              navy: '#0F2042',
+              blue: '#1E40AF',
+              red: '#DC2626',
+              green: '#16A34A',
+              gold: '#D97706',
+              amber: '#F59E0B',
+              cream: '#FFFBEB',
+              dark: '#1C1917'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Playfair Display', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0F2042;
+      background-image: radial-gradient(#1E3A8A 1px, transparent 1px), radial-gradient(#1E3A8A 1px, #0F2042 1px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      color: #F8FAFC;
+      min-height: 100vh;
+      user-select: none;
+    }
+
+    .batik-border {
+      border: 2px solid #D97706;
+      box-shadow: 0 0 15px rgba(217, 119, 6, 0.2);
+    }
+
+    .glass-card {
+      background: rgba(15, 32, 66, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 2s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.3); }
+      100% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.8); }
+    }
+
+    .shake {
+      animation: shakeAnim 0.4s ease-in-out;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .card-hover {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0F2042; }
+    ::-webkit-scrollbar-thumb { background: #D97706; border-radius: 4px; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen justify-between overflow-x-hidden">
+
+  <!-- TOP BAR / HEADER WITH TOMINA ACADEMY BRANDING -->
+  <header class="glass-card sticky top-0 z-40 px-4 py-3 border-b border-tomina-gold/30">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      
+      <!-- LOGO TOMINA ACADEMY -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="resetToHome()">
+        <div class="relative w-10 h-10 flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+            <!-- Dynamic Orbit Arcs -->
+            <path d="M 15 50 A 35 35 0 1 1 85 50" fill="none" stroke="#1E40AF" stroke-width="8" stroke-linecap="round"/>
+            <path d="M 85 50 A 35 35 0 0 1 20 75" fill="none" stroke="#DC2626" stroke-width="8" stroke-linecap="round"/>
+            <path d="M 20 75 A 35 35 0 0 1 15 50" fill="none" stroke="#16A34A" stroke-width="8" stroke-linecap="round"/>
+            <!-- Center T-Shape with Grad Cap -->
+            <path d="M 30 28 H 70 V 42 H 57 V 75 H 43 V 42 H 30 Z" fill="#0F2042" stroke="#FFFFFF" stroke-width="2"/>
+            <path d="M 50 32 L 62 38 L 50 44 L 38 38 Z" fill="#D97706"/>
+            <rect x="48" y="44" width="4" height="6" fill="#D97706"/>
+            <!-- Top Right Gold Star -->
+            <polygon points="78,15 81,22 88,23 83,28 84,35 78,31 72,35 73,28 68,23 75,22" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight tracking-wider text-white">TOMINA ACADEMY</h1>
+          <p class="text-xs text-amber-400 font-medium">Digital Marketing & Business Simulation</p>
+        </div>
+      </div>
+
+      <!-- HUD STATS (Only visible during gameplay) -->
+      <div id="hud-bar" class="hidden flex items-center gap-3 sm:gap-6">
+        <!-- Player Name -->
+        <div class="hidden md:flex items-center gap-2 bg-slate-900/60 px-3 py-1.5 rounded-full border border-slate-700">
+          <i class="fa-solid fa-user-ninja text-amber-400 text-sm"></i>
+          <span id="hud-player-name" class="text-xs font-semibold text-slate-200">Peserta</span>
+        </div>
+
+        <!-- Combo Streak Badge -->
+        <div id="combo-badge" class="hidden flex items-center gap-1 bg-gradient-to-r from-red-600 to-amber-500 px-3 py-1 rounded-full text-xs font-black text-white animate-bounce shadow-lg">
+          <i class="fa-solid fa-fire"></i> <span id="combo-count">0</span>x STREAK!
+        </div>
+
+        <!-- Omzet Koin -->
+        <div class="flex items-center gap-2 bg-amber-500/20 border border-amber-500/40 px-3 py-1.5 rounded-full">
+          <i class="fa-solid fa-coins text-amber-400"></i>
+          <span id="hud-score" class="font-extrabold text-amber-400 text-sm sm:text-base">0</span>
+          <span class="text-[10px] text-amber-200/80 uppercase font-bold">Koin Omzet</span>
+        </div>
+
+        <!-- Lives / Hati -->
+        <div class="flex items-center gap-1.5 bg-red-950/40 border border-red-500/30 px-3 py-1.5 rounded-full">
+          <div id="lives-container" class="flex gap-1 text-red-500 text-sm">
+            <i class="fa-solid fa-heart"></i>
+            <i class="fa-solid fa-heart"></i>
+            <i class="fa-solid fa-heart"></i>
+          </div>
+        </div>
+
+        <!-- Mute Audio Toggle -->
+        <button onclick="toggleAudio()" id="btn-audio" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-300 text-xs transition">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER FOR GAME SCREENS -->
+  <main class="flex-grow flex items-center justify-center p-4 sm:p-6 max-w-5xl mx-auto w-full">
+
+    <!-- 1. START SCREEN -->
+    <section id="screen-start" class="w-full max-w-2xl text-center glass-card rounded-2xl p-6 sm:p-10 border border-tomina-gold/40 shadow-2xl relative overflow-hidden">
+      
+      <!-- Decorative Ornaments -->
+      <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl"></div>
+      <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl"></div>
+
+      <div class="inline-flex items-center gap-2 bg-amber-500/20 text-amber-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-4 border border-amber-500/30">
+        <i class="fa-solid fa-trophy"></i> Simulasi Interaktif Modul Batik
+      </div>
+
+      <h2 class="font-serif text-3xl sm:text-5xl font-extrabold text-white mb-3 tracking-tight">
+        JURAGAN BATIK <span class="text-amber-400">CHALLENGE</span>
+      </h2>
+      <p class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto mb-8 leading-relaxed">
+        Buktikan keahlianmu mengelola brand batik UMKM! Uji pemahaman mengenai <span class="text-amber-300 font-semibold">Potensi & Branding</span>, <span class="text-amber-300 font-semibold">Teknik Fotografi Studio</span>, <span class="text-amber-300 font-semibold">Storytelling Motif</span>, hingga <span class="text-amber-300 font-semibold">Live Marketing TikTok/IG</span>.
+      </p>
+
+      <!-- Stage Map Preview Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8 text-left">
+        <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/60">
+          <div class="text-xs font-bold text-amber-400">STAGE 1</div>
+          <div class="text-xs font-semibold text-slate-200 mt-1">Kilat Mitos vs Fakta</div>
+          <div class="text-[10px] text-slate-400 mt-1"><i class="fa-solid fa-bolt"></i> Refleks Cepat</div>
+        </div>
+        <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/60">
+          <div class="text-xs font-bold text-amber-400">STAGE 2</div>
+          <div class="text-xs font-semibold text-slate-200 mt-1">Studio Foto Batik</div>
+          <div class="text-[10px] text-slate-400 mt-1"><i class="fa-solid fa-camera"></i> Setup Visual</div>
+        </div>
+        <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/60">
+          <div class="text-xs font-bold text-amber-400">STAGE 3</div>
+          <div class="text-xs font-semibold text-slate-200 mt-1">Rumus Promosi</div>
+          <div class="text-[10px] text-slate-400 mt-1"><i class="fa-solid fa-pen-nib"></i> Storytelling</div>
+        </div>
+        <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/60">
+          <div class="text-xs font-bold text-amber-400">STAGE 4</div>
+          <div class="text-xs font-semibold text-slate-200 mt-1">Live TikTok & IG</div>
+          <div class="text-[10px] text-slate-400 mt-1"><i class="fa-solid fa-video"></i> Strategi Konten</div>
+        </div>
+      </div>
+
+      <!-- Input Player Name Form -->
+      <div class="max-w-md mx-auto mb-6">
+        <label for="player-name-input" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 text-left">
+          <i class="fa-solid fa-id-card text-amber-400"></i> Masukkan Nama Peserta:
+        </label>
+        <input type="text" id="player-name-input" placeholder="Contoh: Pak Budi / Ibu Siti" maxlength="24"
+               class="w-full bg-slate-950/80 border-2 border-amber-500/50 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 font-semibold text-center text-lg transition">
+      </div>
+
+      <button onclick="startGame()" class="w-full max-w-md bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-400 hover:to-amber-600 text-slate-950 font-black py-4 rounded-xl text-lg uppercase tracking-wider shadow-lg shadow-amber-500/20 card-hover flex items-center justify-center gap-3 mx-auto">
+        <i class="fa-solid fa-play text-xl"></i> Mulai Tantangan Juragan
+      </button>
+
+      <p class="text-[11px] text-slate-400 mt-4">
+        Disusun khusus berdasarkan kurikulum pelatihan UMKM Tomina Academy
+      </p>
+    </section>
+
+    <!-- 2. GAME PLAY CONTAINER -->
+    <section id="screen-game" class="w-full max-w-3xl hidden flex-col gap-6">
+
+      <!-- STAGE PROGRESS & TIMER BAR -->
+      <div class="glass-card rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border border-slate-700">
+        <div class="flex items-center gap-3">
+          <span id="stage-badge" class="bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">STAGE 1</span>
+          <h3 id="stage-title" class="font-bold text-sm sm:text-base text-white">Mitos vs Fakta Potensi Batik</h3>
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+          <div class="text-xs font-semibold text-slate-300">
+            Kemajuan: <span id="question-index-text" class="text-amber-400 font-bold">1</span>/<span id="question-total-text">5</span>
+          </div>
+          <!-- Timer Indicator -->
+          <div class="flex items-center gap-1.5 bg-slate-900 px-3 py-1 rounded-lg border border-slate-700">
+            <i class="fa-solid fa-clock text-amber-400 text-xs"></i>
+            <span id="timer-text" class="font-mono font-bold text-sm text-white">20s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC GAME BOARD -->
+      <div id="game-board" class="glass-card rounded-2xl p-6 sm:p-8 min-h-[380px] flex flex-col justify-between relative">
+        <!-- Content will be injected dynamically via JS for each stage -->
+      </div>
+
+    </section>
+
+    <!-- KARTU ILMU KILAT MODAL (KNOWLEDGE POPUP AFTER EVERY QUESTION) -->
+    <div id="modal-knowledge" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
+      <div class="glass-card rounded-2xl p-6 sm:p-8 max-w-lg w-full border-2 border-amber-500/60 shadow-2xl relative shake-target">
+        
+        <div class="flex items-center justify-between mb-4">
+          <div id="knowledge-header-badge" class="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase">
+            <!-- Tepat! / Kurang Tepat! -->
+          </div>
+          <span class="text-xs font-bold text-amber-400 flex items-center gap-1">
+            <i class="fa-solid fa-lightbulb"></i> KARTU ILMU KILAT
+          </span>
+        </div>
+
+        <h4 id="knowledge-title" class="font-serif font-bold text-xl text-white mb-2">Penjelasan Materi</h4>
+        <p id="knowledge-body" class="text-slate-200 text-sm leading-relaxed mb-6 bg-slate-900/80 p-4 rounded-xl border border-slate-700/80">
+          <!-- Text explanation -->
+        </p>
+
+        <div class="flex items-center justify-between pt-2">
+          <div id="knowledge-points-gained" class="text-xs font-bold text-emerald-400">
+            +150 Koin Omzet
+          </div>
+          <button onclick="closeKnowledgeModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-6 py-2.5 rounded-xl text-sm uppercase tracking-wider flex items-center gap-2 transition">
+            Lanjut <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. RESULT / CERTIFICATE SCREEN -->
+    <section id="screen-result" class="w-full max-w-2xl hidden glass-card rounded-2xl p-6 sm:p-10 text-center border-2 border-amber-500/60 shadow-2xl relative overflow-hidden">
+      
+      <!-- Confetti Backdrop Effect Container -->
+      <div id="confetti-holder" class="absolute inset-0 pointer-events-none"></div>
+
+      <div class="inline-flex items-center gap-2 bg-amber-500/20 text-amber-300 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-3 border border-amber-500/40">
+        <i class="fa-solid fa-certificate"></i> SERTIFIKAT KELULUSAN SIMULASI
+      </div>
+
+      <!-- TOMINA LOGO STAMP -->
+      <div class="w-16 h-16 mx-auto mb-2">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+          <path d="M 15 50 A 35 35 0 1 1 85 50" fill="none" stroke="#1E40AF" stroke-width="8"/>
+          <path d="M 85 50 A 35 35 0 0 1 20 75" fill="none" stroke="#DC2626" stroke-width="8"/>
+          <path d="M 20 75 A 35 35 0 0 1 15 50" fill="none" stroke="#16A34A" stroke-width="8"/>
+          <path d="M 30 28 H 70 V 42 H 57 V 75 H 43 V 42 H 30 Z" fill="#0F2042" stroke="#FFFFFF" stroke-width="2"/>
+          <path d="M 50 32 L 62 38 L 50 44 L 38 38 Z" fill="#D97706"/>
+          <polygon points="78,15 81,22 88,23 83,28 84,35 78,31 72,35 73,28 68,23 75,22" fill="#F59E0B"/>
+        </svg>
+      </div>
+
+      <h3 class="font-serif text-2xl sm:text-4xl font-extrabold text-white mb-1">TOMINA ACADEMY</h3>
+      <p class="text-xs text-amber-400 font-bold uppercase tracking-wider mb-6">Program Pelatihan Digital Marketing UMKM Batik</p>
+
+      <div class="bg-slate-900/90 rounded-2xl p-6 border border-amber-500/30 mb-6 text-left relative">
+        <p class="text-xs text-slate-400 uppercase font-semibold">Diberikan Kepada Juragan Batik:</p>
+        <h4 id="res-player-name" class="text-2xl font-black text-amber-300 font-serif my-1">Nama Peserta</h4>
+        <p id="res-title-badge" class="text-xs font-bold text-emerald-400 inline-block bg-emerald-950/60 border border-emerald-500/30 px-3 py-1 rounded-full mb-4">
+          MASTERS JURAGAN BATIK DIGITAL
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-800 text-center">
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase">Total Omzet Koin</div>
+            <div id="res-final-score" class="text-xl font-extrabold text-amber-400">0</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase">Akurasi Jawaban</div>
+            <div id="res-accuracy" class="text-xl font-extrabold text-blue-400">0%</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <div class="text-[10px] text-slate-400 uppercase">Max Combo Streak</div>
+            <div id="res-max-combo" class="text-xl font-extrabold text-red-400">0x</div>
+          </div>
+        </div>
+      </div>
+
+      <p id="res-feedback-msg" class="text-xs sm:text-sm text-slate-300 mb-6 px-2 leading-relaxed">
+        Luar biasa! Anda telah menguasai konsep fotografi produk, storytelling motif, hingga strategi live di TikTok dan Instagram.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="startGame()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 px-6 rounded-xl text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-rotate-right"></i> Main Lagi
+        </button>
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl text-sm uppercase tracking-wider flex items-center justify-center gap-2 border border-slate-600 transition">
+          <i class="fa-solid fa-print"></i> Cetak Hasil
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="glass-card py-3 px-4 text-center border-t border-slate-800 text-xs text-slate-400">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-amber-400">TOMINA ACADEMY</span> &copy; 2026 Pelatihan Optimalisasi Pemasaran Digital Batik UMKM
+      </div>
+      <div class="text-[11px] text-slate-500">
+        Disusun Berdasarkan Slide Materi Pelatihan Sesi 1 - 10
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT GAME ENGINE -->
+  <script>
+    /* ==========================================================================
+       SYNTHETIC AUDIO ENGINE (WEB AUDIO API)
+       ========================================================================== */
+    let audioCtx = null;
+    let audioMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playSound(type) {
+      if (audioMuted) return;
+      try {
+        initAudio();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(800, now + 0.05);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now); // A3
+          osc.frequency.setValueAtTime(164.81, now + 0.12); // E3
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'combo') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now); // D5
+          osc.frequency.setValueAtTime(880, now + 0.1); // A5
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'win') {
+          // Arpeggio victory sound
+          const notes = [440, 554.37, 659.25, 880];
+          notes.forEach((freq, idx) => {
+            const noteOsc = audioCtx.createOscillator();
+            const noteGain = audioCtx.createGain();
+            noteOsc.connect(noteGain);
+            noteGain.connect(audioCtx.destination);
+            noteOsc.frequency.setValueAtTime(freq, now + idx * 0.1);
+            noteGain.gain.setValueAtTime(0.2, now + idx * 0.1);
+            noteGain.gain.linearRampToValueAtTime(0.01, now + idx * 0.1 + 0.2);
+            noteOsc.start(now + idx * 0.1);
+            noteOsc.stop(now + idx * 0.1 + 0.2);
+          });
+        }
+      } catch (e) {
+        console.log("Audio not allowed yet:", e);
+      }
+    }
+
+    function toggleAudio() {
+      audioMuted = !audioMuted;
+      const btn = document.getElementById('btn-audio');
+      btn.innerHTML = audioMuted ? '<i class="fa-solid fa-volume-xmark text-red-400"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+    }
+
+    /* ==========================================================================
+       GAME DATA & QUESTIONS (100% SLIDES 1 - 10 ACCURATE)
+       ========================================================================== */
+    
+    // STAGE 1: KILAT MITOS VS FAKTA (Potensi & Branding)
+    const stage1Questions = [
+      {
+        question: "Batik resmi diakui UNESCO sebagai warisan budaya dunia sejak tahun 2009.",
+        isFakta: true,
+        materialRef: "Slide 2",
+        explanation: "FAKTA! UNESCO menetapkan Batik sebagai Warisan Budaya Takbenda Dunia pada tanggal 2 Oktober 2009."
+      },
+      {
+        question: "Persaingan bisnis batik paling berat saat ini datang dari batik printing yang harganya jauh lebih murah.",
+        isFakta: true,
+        materialRef: "Slide 2",
+        explanation: "FAKTA! Produsen batik tulis & cap harus bersaing ketat dengan batik printing pabrikan berharga murah."
+      },
+      {
+        question: "Supaya produk batik laku keras, sebaiknya tidak perlu menentukan target konsumen khusus agar semua orang beli.",
+        isFakta: false,
+        materialRef: "Slide 3",
+        explanation: "MITOS! Memilih target konsumen yang spesifik (misal: pekerja kantoran atau anak muda) membuat strategi promosi jauh lebih fokus dan berhasil."
+      },
+      {
+        question: "Nama merek batik, logo, dan desain kemasan harus dibuat konsisten di semua saluran medsos agar mudah dikenali.",
+        isFakta: true,
+        materialRef: "Slide 3 & 4",
+        explanation: "FAKTA! Tampilan logo, kemasan, dan media promosi yang seragam membangun identitas merek (Branding) yang kuat."
+      },
+      {
+        question: "Pembeli batik saat ini cenderung hanya mencari dan membeli produk secara langsung di toko offline.",
+        isFakta: false,
+        materialRef: "Slide 2",
+        explanation: "MITOS! Menurut karakteristik batik modern, semakin banyak konsumen yang mencari dan membeli batik melalui HP/Internet."
+      }
+    ];
+
+    // STAGE 2: SIMULATOR STUDIO FOTO BATIK (Slide 6 & 7)
+    const stage2Missions = [
+      {
+        title: "Tantangan Foto 1: Kain Lembaran Batik Tulis Premium",
+        clientRequest: "Buat foto kain lembaran batik tulis yang mewah beserta properti aksesori pendukung tanpa merubah warna kain aslinya!",
+        correct: {
+          light: "natural_morning", // Pagi/sore 08-10 / 15-17
+          flash: "off",
+          bg: "wood", // Kayu/Polos
+          angle: "flatlay" // Flat Lay dari atas
+        },
+        explanation: "Untuk kain lembaran dengan aksesori, gunakan sudut 'Flat Lay' (dari atas), pencahayaan alami pagi/sore (08-10 / 15-17), matikan flash HP, dan latar belakang netral/kayu!"
+      },
+      {
+        title: "Tantangan Foto 2: Kemeja Batik Kerja Kantoran",
+        clientRequest: "Calon pembeli ingin melihat bagaimana jatuhnya kain dan potongan kemeja saat dipakai untuk kerja!",
+        correct: {
+          light: "natural_morning",
+          flash: "off",
+          bg: "white",
+          angle: "onmodel" // Dipakai Model/Manekin
+        },
+        explanation: "Untuk menampilkan potongan busana dan keindahan jatuhnya kain saat dipakai, gunakan sudut 'On-Model / Mannequin'!"
+      },
+      {
+        title: "Tantangan Foto 3: Detail Kehalusan Canting Malam Batik",
+        clientRequest: "Kolektor batik ingin mengecek kerapian goresan canting dan tekstur asli kain batik tulis ini!",
+        correct: {
+          light: "natural_morning",
+          flash: "off",
+          bg: "white",
+          angle: "closeup" // Close up jarak dekat
+        },
+        explanation: "Gunakan sudut 'Close-Up (Jarak Dekat)' untuk menonjolkan kerapian canting, tekstur kain, dan detail kerapian motif!"
+      }
+    ];
+
+    // STAGE 3: RUMUS KONTEN VIRAL & STORYTELLING (Slide 8 & 9)
+    const stage3PartA = {
+      title: "Susun 4 Langkah Rumus Postingan Promosi yang Benar",
+      steps: [
+        { id: 1, text: "1. Tarik Perhatian (3 Detik Pertama - Visual Close Up / Video Berkibar)" },
+        { id: 2, text: "2. Jelaskan Keunggulan Produk (Bahan adem, batik tulis eksklusif)" },
+        { id: 3, text: "3. Beri Ide Pemakaian (Cocok untuk kerja & kondangan)" },
+        { id: 4, text: "4. Beri Ajakan Membeli yang Jelas (Stok terbatas, klik WA sekarang)" }
+      ],
+      explanation: "Rumus Konten Promosi Efektif: (1) Tarik Perhatian 3 detik pertama -> (2) Jelaskan Keunggulan -> (3) Ide Pemakaian -> (4) Ajakan Membeli Jelas!"
+    };
+
+    const stage3PartB = [
+      {
+        buyerChat: "Kak, kok Batik Parang ini harganya relatif lebih mahal dibanding toko sebelah ya?",
+        options: [
+          {
+            text: "Balas: 'Iya kak soalnya ini asli. Mau beli nggak? Motif Parang melambangkan semangat pantang menyerah seperti ombak laut, dibuat canting tulis manual.'",
+            correct: true,
+            ref: "Slide 8",
+            exp: "TEPAT! Menjelaskan filosofi motif Parang (semangat pantang menyerah bagai ombak) & keaslian canting tulis memberikan nilai tinggi pada harga produk."
+          },
+          {
+            text: "Balas: 'Beda pabrik kak, di tempat kita bahan kainnya tebal jadi mahal.'",
+            correct: false,
+            ref: "Slide 8",
+            exp: "KURANG TEPAT! Pembeli batik tidak hanya membeli kain, tapi nilai budaya, cerita motif, dan doa di dalamnya!"
+          }
+        ]
+      },
+      {
+        buyerChat: "Saya mau cari hadiah kado pernikahan yang punya makna doa kebahagiaan & kemakmuran, rekomendasi motif apa?",
+        options: [
+          {
+            text: "Balas: 'Sangat cocok motif Sido Mukti kak! Motif ini melambangkan doa dan harapan agar pemakainya diberi kebahagiaan serta kecukupan.'",
+            correct: true,
+            ref: "Slide 8",
+            exp: "TEPAT! Motif Sido Mukti mengandung filosofi doa kebahagiaan dan kemakmuran/kecukupan hidup."
+          },
+          {
+            text: "Balas: 'Pilih batik printing motif abstrak saja kak yang warnanya rame.'",
+            correct: false,
+            ref: "Slide 8",
+            exp: "KURANG TEPAT! Sido Mukti adalah motif tradisional yang bermakna kebahagiaan & kemakmuran."
+          }
+        ]
+      }
+    ];
+
+    // STAGE 4: STRATEGI LIVE TIKTOK & IG (Slide 5 & 10)
+    const stage4Questions = [
+      {
+        scenario: "Konten Harian Medsos: Agar akun Instagram & TikTok batikmu tidak membosankan karena hanya upload foto jualan terus, konten apa yang paling tepat?",
+        options: [
+          "Video Behind the Scenes (proses mencanting/pewarnaan), tips cuci lerak, dan repost ulasan pembeli.",
+          "Upload foto produk yang sama berulang-ulang setiap 1 jam sekali.",
+          "Download video lucu internet yang tidak ada hubungannya dengan batik.",
+          "Hanya upload gambar logo toko tanpa keterangan caption."
+        ],
+        correctIndex: 0,
+        explanation: "Ide konten harian terbaik (Slide 10): Video Behind the Scenes proses batik, tips edukasi cara merawat kain batik (lerak/sampo), serta bukti kepuasan pembeli!"
+      },
+      {
+        scenario: "Optimalisasi Fitur Medsos: Mau memudahkan penonton Live TikTok/IG langsung mengakses katalog dan WA jualanmu, apa yang harus dipasang di Bio profile?",
+        options: [
+          "Linktree / Tautan Katalog Produk",
+          "Alamat email pribadi saja",
+          "Hashtag #BatikIndonesia tanpa link",
+          "Nomor rekening bank"
+        ],
+        correctIndex: 0,
+        explanation: "Slide 5 menekankan pemasangan Linktree di Bio profil Instagram & TikTok agar calon pembeli mudah mengakses katalog produk!"
+      },
+      {
+        scenario: "Cara Merawat Batik Tulis (Konten Edukasi): Tips mencuci batik tulis yang benar dalam konten promosi edukasi adalah...",
+        options: [
+          "Dicuci pakai pemutih dan dijemur langsung di bawah terik matahari terik",
+          "Dicuci menggunakan buah lerak/sampo lembut & dijemur di tempat yang teduh",
+          "Direndam detergen keras selama 24 jam",
+          "Disikat kasar lalu diperas kencang"
+        ],
+        correctIndex: 1,
+        explanation: "Slide 10: Edukasi cara merawat batik adalah mencuci dengan lerak/sampo & menjemurnya di tempat yang teduh agar warna tetap awet!"
+      }
+    ];
+
+    /* ==========================================================================
+       GAME STATE MANAGEMENT
+       ========================================================================== */
+    let gameState = {
+      playerName: "Peserta",
+      score: 0,
+      lives: 3,
+      combo: 0,
+      maxCombo: 0,
+      currentStage: 1, // 1 to 4
+      questionIndex: 0,
+      totalCorrect: 0,
+      totalQuestionsPlayed: 0,
+      timerInterval: null,
+      timeLeft: 20,
+      
+      // Stage 2 setup state
+      studioSetup: {
+        light: 'natural_morning',
+        flash: 'off',
+        bg: 'white',
+        angle: 'flatlay'
+      },
+
+      // Stage 3 interactive reorder state
+      userOrderedSteps: []
+    };
+
+    /* ==========================================================================
+       UI SCREEN NAVIGATION
+       ========================================================================== */
+    function startGame() {
+      initAudio();
+      playSound('click');
+
+      const nameInput = document.getElementById('player-name-input').value.trim();
+      gameState.playerName = nameInput !== "" ? nameInput : "Juragan Batik";
+      document.getElementById('hud-player-name').innerText = gameState.playerName;
+
+      // Reset Game Variables
+      gameState.score = 0;
+      gameState.lives = 3;
+      gameState.combo = 0;
+      gameState.maxCombo = 0;
+      gameState.currentStage = 1;
+      gameState.questionIndex = 0;
+      gameState.totalCorrect = 0;
+      gameState.totalQuestionsPlayed = 0;
+
+      // Update HUD
+      document.getElementById('hud-bar').classList.remove('hidden');
+      document.getElementById('hud-bar').classList.add('flex');
+      updateHUD();
+
+      // Switch Screens
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      document.getElementById('screen-game').classList.add('flex');
+
+      loadStage(1);
+    }
+
+    function resetToHome() {
+      playSound('click');
+      clearInterval(gameState.timerInterval);
+      document.getElementById('hud-bar').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').innerText = gameState.score.toLocaleString();
+      
+      // Update Lives Hearts
+      const heartsContainer = document.getElementById('lives-container');
+      heartsContainer.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        if (i < gameState.lives) {
+          heartsContainer.innerHTML += '<i class="fa-solid fa-heart text-red-500 animate-pulse"></i>';
+        } else {
+          heartsContainer.innerHTML += '<i class="fa-regular fa-heart text-slate-600"></i>';
+        }
+      }
+
+      // Update Combo Badge
+      const comboBadge = document.getElementById('combo-badge');
+      if (gameState.combo >= 2) {
+        comboBadge.classList.remove('hidden');
+        document.getElementById('combo-count').innerText = gameState.combo;
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+    }
+
+    function startTimer(seconds, onExpire) {
+      clearInterval(gameState.timerInterval);
+      gameState.timeLeft = seconds;
+      document.getElementById('timer-text').innerText = `${gameState.timeLeft}s`;
+
+      gameState.timerInterval = setInterval(() => {
+        gameState.timeLeft--;
+        document.getElementById('timer-text').innerText = `${gameState.timeLeft}s`;
+
+        if (gameState.timeLeft <= 0) {
+          clearInterval(gameState.timerInterval);
+          playSound('wrong');
+          onExpire();
+        }
+      }, 1000);
+    }
+
+    /* ==========================================================================
+       STAGE CONTROLLERS
+       ========================================================================== */
+    function loadStage(stageNum) {
+      gameState.currentStage = stageNum;
+      gameState.questionIndex = 0;
+
+      if (stageNum === 1) {
+        renderStage1Question();
+      } else if (stageNum === 2) {
+        renderStage2Mission();
+      } else if (stageNum === 3) {
+        renderStage3PartA();
+      } else if (stageNum === 4) {
+        renderStage4Question();
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       STAGE 1: KILAT MITOS VS FAKTA
+       -------------------------------------------------------------------------- */
+    function renderStage1Question() {
+      const q = stage1Questions[gameState.questionIndex];
+      document.getElementById('stage-badge').innerText = "STAGE 1";
+      document.getElementById('stage-title').innerText = "Kilat Mitos vs Fakta (Potensi & Branding Batik)";
+      document.getElementById('question-index-text').innerText = gameState.questionIndex + 1;
+      document.getElementById('question-total-text').innerText = stage1Questions.length;
+
+      const board = document.getElementById('game-board');
+      board.innerHTML = `
+        <div class="flex flex-col items-center text-center justify-center flex-grow py-4">
+          <div class="bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-xs font-bold uppercase mb-4 border border-amber-500/30">
+            Pernyataan #${gameState.questionIndex + 1} • ${q.materialRef}
+          </div>
+
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-white max-w-xl leading-relaxed mb-8">
+            "${q.question}"
+          </h3>
+
+          <div class="grid grid-cols-2 gap-4 w-full max-w-md">
+            <button onclick="answerStage1(true)" class="bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-black py-4 px-6 rounded-2xl text-lg sm:text-xl uppercase tracking-wider shadow-lg card-hover flex items-center justify-center gap-2">
+              <i class="fa-solid fa-circle-check text-2xl"></i> FAKTA
+            </button>
+            <button onclick="answerStage1(false)" class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black py-4 px-6 rounded-2xl text-lg sm:text-xl uppercase tracking-wider shadow-lg card-hover flex items-center justify-center gap-2">
+              <i class="fa-solid fa-circle-xmark text-2xl"></i> MITOS
+            </button>
+          </div>
+        </div>
+      `;
+
+      startTimer(15, () => {
+        handleAnswer(false, "Waktu Habis! " + q.explanation);
+      });
+    }
+
+    function answerStage1(userChoice) {
+      playSound('click');
+      clearInterval(gameState.timerInterval);
+      const q = stage1Questions[gameState.questionIndex];
+      const isCorrect = (userChoice === q.isFakta);
+      handleAnswer(isCorrect, q.explanation);
+    }
+
+    /* --------------------------------------------------------------------------
+       STAGE 2: SIMULATOR STUDIO FOTO BATIK
+       -------------------------------------------------------------------------- */
+    function renderStage2Mission() {
+      const m = stage2Missions[gameState.questionIndex];
+      document.getElementById('stage-badge').innerText = "STAGE 2";
+      document.getElementById('stage-title').innerText = "Studio Foto Batik (Pencahayaan & Angle)";
+      document.getElementById('question-index-text').innerText = gameState.questionIndex + 1;
+      document.getElementById('question-total-text').innerText = stage2Missions.length;
+
+      // Reset setup choices
+      gameState.studioSetup = { light: 'natural_morning', flash: 'off', bg: 'white', angle: 'flatlay' };
+
+      const board = document.getElementById('game-board');
+      board.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <div class="bg-slate-900/90 p-4 rounded-xl border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">${m.title}</span>
+              <p class="text-sm font-semibold text-slate-200 mt-0.5">"${m.clientRequest}"</p>
+            </div>
+            <span class="text-xs bg-amber-500/20 text-amber-300 font-bold px-3 py-1 rounded-full whitespace-nowrap">Slide 6 & 7</span>
+          </div>
+
+          <!-- Studio Work Area (Visual Canvas & Controls Grid) -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            
+            <!-- Dynamic Photo Canvas Preview -->
+            <div id="photo-studio-preview" class="md:col-span-5 h-56 md:h-64 rounded-xl border-2 border-slate-700 bg-white relative overflow-hidden flex items-center justify-center transition-all duration-300 shadow-inner">
+              
+              <!-- Background layer -->
+              <div id="prev-bg-layer" class="absolute inset-0 bg-white transition-colors duration-300"></div>
+
+              <!-- Sunlight Overlay -->
+              <div id="prev-light-layer" class="absolute inset-0 bg-amber-500/10 pointer-events-none"></div>
+
+              <!-- Flash Glare Effect -->
+              <div id="prev-flash-layer" class="absolute inset-0 bg-white/60 hidden pointer-events-none"></div>
+
+              <!-- Batik SVG Visual Mock -->
+              <div id="prev-batik-item" class="relative z-10 transition-transform duration-300 transform scale-100 flex flex-col items-center">
+                <svg width="120" height="120" viewBox="0 0 100 100" class="drop-shadow-lg">
+                  <rect x="10" y="10" width="80" height="80" rx="8" fill="#B45309" stroke="#78350F" stroke-width="3"/>
+                  <!-- Batik Parang/Kawung Motif Simulation -->
+                  <path d="M 20 20 L 40 40 M 40 20 L 60 40 M 60 20 L 80 40 M 20 60 L 40 80 M 40 60 L 60 80 M 60 60 L 80 80" stroke="#FEF3C7" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="30" cy="70" r="5" fill="#FEF3C7"/>
+                  <circle cx="70" cy="30" r="5" fill="#FEF3C7"/>
+                </svg>
+                <span id="prev-angle-label" class="text-[10px] font-bold text-slate-800 bg-amber-300/90 px-2 py-0.5 rounded mt-2 shadow">Flat Lay View</span>
+              </div>
+
+              <!-- Camera Viewfinder Grid Overlay -->
+              <div class="absolute inset-0 border border-slate-400/20 pointer-events-none grid grid-cols-3 grid-rows-3">
+                <div class="border-r border-b border-slate-400/20"></div>
+                <div class="border-r border-b border-slate-400/20"></div>
+                <div class="border-b border-slate-400/20"></div>
+                <div class="border-r border-b border-slate-400/20"></div>
+                <div class="border-r border-b border-slate-400/20"></div>
+                <div class="border-b border-slate-400/20"></div>
+              </div>
+            </div>
+
+            <!-- Studio Selector Controls -->
+            <div class="md:col-span-7 grid grid-cols-2 gap-3 text-xs">
+              
+              <!-- 1. Cahaya -->
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+                <label class="font-bold text-amber-400 block mb-1.5"><i class="fa-solid fa-sun"></i> 1. Pencahayaan:</label>
+                <select id="sel-light" onchange="updateStudioPreview()" class="w-full bg-slate-950 border border-slate-700 text-white rounded-lg p-2 font-semibold">
+                  <option value="natural_morning">Matahari Pagi (08-10 / 15-17)</option>
+                  <option value="dark_room">Ruangan Gelap Malam Hari</option>
+                </select>
+              </div>
+
+              <!-- 2. Flash HP -->
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+                <label class="font-bold text-amber-400 block mb-1.5"><i class="fa-solid fa-bolt"></i> 2. Lampu Flash HP:</label>
+                <select id="sel-flash" onchange="updateStudioPreview()" class="w-full bg-slate-950 border border-slate-700 text-white rounded-lg p-2 font-semibold">
+                  <option value="off">Matikan Flash (Warna Alami)</option>
+                  <option value="on">Nyalakan Flash (Silau/Pucat)</option>
+                </select>
+              </div>
+
+              <!-- 3. Latar Belakang -->
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+                <label class="font-bold text-amber-400 block mb-1.5"><i class="fa-solid fa-image"></i> 3. Latar Belakang:</label>
+                <select id="sel-bg" onchange="updateStudioPreview()" class="w-full bg-slate-950 border border-slate-700 text-white rounded-lg p-2 font-semibold">
+                  <option value="white">Polos Netral / Putih</option>
+                  <option value="wood">Meja Kayu Etnik</option>
+                  <option value="pattern">Karpet Bermotif Ramai</option>
+                </select>
+              </div>
+
+              <!-- 4. Sudut Angle Foto -->
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+                <label class="font-bold text-amber-400 block mb-1.5"><i class="fa-solid fa-camera"></i> 4. Sudut Foto (Angle):</label>
+                <select id="sel-angle" onchange="updateStudioPreview()" class="w-full bg-slate-950 border border-slate-700 text-white rounded-lg p-2 font-semibold">
+                  <option value="flatlay">Flat Lay (Dari Atas)</option>
+                  <option value="onmodel">Dipakai Model / Manekin</option>
+                  <option value="closeup">Close-Up (Jarak Dekat)</option>
+                </select>
+              </div>
+
+            </div>
+          </div>
+
+          <button onclick="submitStudioSetup()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black py-3.5 px-6 rounded-xl uppercase tracking-wider text-sm shadow-lg flex items-center justify-center gap-2 mt-2 transition">
+            <i class="fa-solid fa-aperture text-lg"></i> Ambil Foto Studio!
+          </button>
+        </div>
+      `;
+
+      updateStudioPreview();
+      startTimer(25, () => {
+        handleAnswer(false, "Waktu Habis! " + m.explanation);
+      });
+    }
+
+    function updateStudioPreview() {
+      const light = document.getElementById('sel-light').value;
+      const flash = document.getElementById('sel-flash').value;
+      const bg = document.getElementById('sel-bg').value;
+      const angle = document.getElementById('sel-angle').value;
+
+      gameState.studioSetup = { light, flash, bg, angle };
+
+      // Update Visual Background
+      const bgLayer = document.getElementById('prev-bg-layer');
+      if (bg === 'white') bgLayer.style.backgroundColor = '#FFFFFF';
+      else if (bg === 'wood') bgLayer.style.backgroundColor = '#78350F';
+      else if (bg === 'pattern') bgLayer.style.backgroundColor = '#EC4899';
+
+      // Flash layer
+      const flashLayer = document.getElementById('prev-flash-layer');
+      if (flash === 'on') flashLayer.classList.remove('hidden');
+      else flashLayer.classList.add('hidden');
+
+      // Angle scaling
+      const batikItem = document.getElementById('prev-batik-item');
+      const angleLabel = document.getElementById('prev-angle-label');
+      if (angle === 'flatlay') {
+        batikItem.style.transform = 'scale(1)';
+        angleLabel.innerText = "Flat Lay View";
+      } else if (angle === 'onmodel') {
+        batikItem.style.transform = 'scale(1.1)';
+        angleLabel.innerText = "On-Model View";
+      } else if (angle === 'closeup') {
+        batikItem.style.transform = 'scale(1.5)';
+        angleLabel.innerText = "Close-Up Detail View";
+      }
+    }
+
+    function submitStudioSetup() {
+      playSound('click');
+      clearInterval(gameState.timerInterval);
+      const m = stage2Missions[gameState.questionIndex];
+      const user = gameState.studioSetup;
+      const correct = m.correct;
+
+      const isCorrect = (
+        user.light === correct.light &&
+        user.flash === correct.flash &&
+        (user.bg === 'white' || user.bg === 'wood') && // background polos/kayu
+        user.angle === correct.angle
+      );
+
+      handleAnswer(isCorrect, m.explanation);
+    }
+
+    /* --------------------------------------------------------------------------
+       STAGE 3: RUMUS KONTEN VIRAL & STORYTELLING
+       -------------------------------------------------------------------------- */
+    function renderStage3PartA() {
+      document.getElementById('stage-badge').innerText = "STAGE 3";
+      document.getElementById('stage-title').innerText = "Rumus Promosi & Storytelling Motif";
+      document.getElementById('question-index-text').innerText = 1;
+      document.getElementById('question-total-text').innerText = 3;
+
+      // Shuffle initial step options for sequencing
+      let stepsShuffled = [...stage3PartA.steps].sort(() => Math.random() - 0.5);
+      gameState.userOrderedSteps = [];
+
+      const board = document.getElementById('game-board');
+      board.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <div class="bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-xs font-bold uppercase w-max border border-amber-500/30">
+            Tantangan 3A: Susun 4 Rumus Postingan Promosi (Slide 9)
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300">
+            Klik langkah-langkah di bawah sesuai urutan rumus postingan promosi yang paling efektif (Langkah 1 hingga 4):
+          </p>
+
+          <div id="steps-pool" class="grid grid-cols-1 gap-2">
+            ${stepsShuffled.map(s => `
+              <button onclick="selectStep(${s.id}, this)" class="step-card bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold p-3 rounded-xl text-left transition flex items-center justify-between">
+                <span>${s.text}</span>
+                <i class="fa-solid fa-plus text-amber-400"></i>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="mt-2 bg-slate-950/80 p-3 rounded-xl border border-amber-500/30">
+            <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider block mb-2">Urutan Pilihanmu:</span>
+            <div id="user-sequence-box" class="flex flex-col gap-1.5 min-h-[60px] text-xs">
+              <span class="text-slate-500 italic text-[11px]">Belum ada langkah dipilih...</span>
+            </div>
+          </div>
+
+          <button onclick="submitStepOrder()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl uppercase text-xs tracking-wider flex items-center justify-center gap-2 mt-2">
+            Periksa Urutan Rumus <i class="fa-solid fa-circle-check"></i>
+          </button>
+        </div>
+      `;
+
+      startTimer(30, () => {
+        handleAnswer(false, "Waktu Habis! " + stage3PartA.explanation);
+      });
+    }
+
+    function selectStep(id, btnElem) {
+      playSound('click');
+      if (gameState.userOrderedSteps.includes(id)) return;
+
+      gameState.userOrderedSteps.push(id);
+      btnElem.classList.add('opacity-40', 'pointer-events-none');
+
+      const seqBox = document.getElementById('user-sequence-box');
+      if (gameState.userOrderedSteps.length === 1) seqBox.innerHTML = '';
+
+      const stepObj = stage3PartA.steps.find(s => s.id === id);
+      seqBox.innerHTML += `
+        <div class="bg-amber-500/20 text-amber-200 p-2 rounded-lg border border-amber-500/40 flex items-center justify-between font-semibold">
+          <span>Urutan #${gameState.userOrderedSteps.length}: ${stepObj.text}</span>
+          <i class="fa-solid fa-check text-amber-400"></i>
+        </div>
+      `;
+    }
+
+    function submitStepOrder() {
+      if (gameState.userOrderedSteps.length < 4) {
+        alert("Pilih ke-4 langkah rumus postingan terlebih dahulu!");
+        return;
+      }
+
+      clearInterval(gameState.timerInterval);
+      const isCorrect = (
+        gameState.userOrderedSteps[0] === 1 &&
+        gameState.userOrderedSteps[1] === 2 &&
+        gameState.userOrderedSteps[2] === 3 &&
+        gameState.userOrderedSteps[3] === 4
+      );
+
+      handleAnswer(isCorrect, stage3PartA.explanation, () => {
+        renderStage3PartB(0);
+      });
+    }
+
+    function renderStage3PartB(subIndex) {
+      const chat = stage3PartB[subIndex];
+      document.getElementById('stage-badge').innerText = "STAGE 3";
+      document.getElementById('stage-title').innerText = "Storytelling Chat Pembeli (Slide 8)";
+      document.getElementById('question-index-text').innerText = subIndex + 2;
+      document.getElementById('question-total-text').innerText = 3;
+
+      const board = document.getElementById('game-board');
+      board.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <div class="bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-xs font-bold uppercase w-max border border-amber-500/30">
+            Simulasi Chat WhatsApp Pelanggan #${subIndex + 1}
+          </div>
+
+          <!-- Chat Bubble Mock -->
+          <div class="bg-slate-900 p-4 rounded-2xl border border-slate-700 max-w-md my-2 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-xs shrink-0">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold text-amber-400 uppercase">Calon Pembeli</span>
+              <p class="text-sm font-semibold text-white mt-0.5">"${chat.buyerChat}"</p>
+            </div>
+          </div>
+
+          <label class="text-xs font-bold text-slate-300">Pilih Respon Chat Berbasis Storytelling yang Paling Tepat:</label>
+
+          <div class="grid grid-cols-1 gap-3">
+            ${chat.options.map((opt, idx) => `
+              <button onclick="answerStage3PartB(${subIndex}, ${idx})" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/50 p-4 rounded-xl text-left text-xs sm:text-sm font-semibold text-slate-200 transition card-hover flex items-start gap-3">
+                <span class="bg-amber-500 text-slate-950 font-extrabold w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0">${idx + 1}</span>
+                <span>${opt.text}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      startTimer(20, () => {
+        handleAnswer(false, "Waktu Habis! " + chat.options[0].exp);
+      });
+    }
+
+    function answerStage3PartB(subIndex, selectedIdx) {
+      playSound('click');
+      clearInterval(gameState.timerInterval);
+      const chat = stage3PartB[subIndex];
+      const selected = chat.options[selectedIdx];
+
+      const nextCallback = (subIndex < stage3PartB.length - 1) ? () => renderStage3PartB(subIndex + 1) : null;
+      handleAnswer(selected.correct, selected.exp, nextCallback);
+    }
+
+    /* --------------------------------------------------------------------------
+       STAGE 4: LIVE TIKTOK & IG STRATEGY
+       -------------------------------------------------------------------------- */
+    function renderStage4Question() {
+      const q = stage4Questions[gameState.questionIndex];
+      document.getElementById('stage-badge').innerText = "STAGE 4";
+      document.getElementById('stage-title').innerText = "Live Marketing TikTok & Instagram (Slide 5 & 10)";
+      document.getElementById('question-index-text').innerText = gameState.questionIndex + 1;
+      document.getElementById('question-total-text').innerText = stage4Questions.length;
+
+      const board = document.getElementById('game-board');
+      board.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <div class="bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-xs font-bold uppercase w-max border border-amber-500/30">
+            Skenario Digital #${gameState.questionIndex + 1}
+          </div>
+
+          <h3 class="font-serif text-base sm:text-lg font-bold text-white leading-relaxed">
+            "${q.scenario}"
+          </h3>
+
+          <div class="grid grid-cols-1 gap-2.5 mt-2">
+            ${q.options.map((opt, idx) => `
+              <button onclick="answerStage4(${idx})" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/50 p-3.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-slate-200 transition card-hover flex items-start gap-3">
+                <span class="bg-slate-800 text-amber-400 font-extrabold w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 border border-slate-700">${String.fromCharCode(65 + idx)}</span>
+                <span class="mt-0.5">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      startTimer(20, () => {
+        handleAnswer(false, "Waktu Habis! " + q.explanation);
+      });
+    }
+
+    function answerStage4(selectedIndex) {
+      playSound('click');
+      clearInterval(gameState.timerInterval);
+      const q = stage4Questions[gameState.questionIndex];
+      const isCorrect = (selectedIndex === q.correctIndex);
+      handleAnswer(isCorrect, q.explanation);
+    }
+
+    /* ==========================================================================
+       ANSWER EVALUATION & KNOWLEDGE CARD MODAL
+       ========================================================================== */
+    function handleAnswer(isCorrect, explanationText, customNextCallback = null) {
+      gameState.totalQuestionsPlayed++;
+
+      if (isCorrect) {
+        gameState.totalCorrect++;
+        gameState.combo++;
+        if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+
+        // Score Calculation with Combo multiplier
+        const baseScore = 200;
+        const comboBonus = (gameState.combo - 1) * 50;
+        const totalGain = baseScore + comboBonus;
+        gameState.score += totalGain;
+
+        if (gameState.combo >= 2) playSound('combo');
+        else playSound('correct');
+
+        showKnowledgeModal(true, explanationText, `+${totalGain} Koin Omzet!`, customNextCallback);
+      } else {
+        gameState.lives--;
+        gameState.combo = 0;
+        playSound('wrong');
+
+        if (gameState.lives <= 0) {
+          updateHUD();
+          setTimeout(() => {
+            endGame(false);
+          }, 400);
+          return;
+        }
+
+        showKnowledgeModal(false, explanationText, `Nyawa berkurang (-1)`, customNextCallback);
+      }
+
+      updateHUD();
+    }
+
+    let pendingNextCallback = null;
+
+    function showKnowledgeModal(isCorrect, explanationText, pointsText, customNextCallback) {
+      pendingNextCallback = customNextCallback;
+      const modal = document.getElementById('modal-knowledge');
+      const badge = document.getElementById('knowledge-header-badge');
+      const pts = document.getElementById('knowledge-points-gained');
+
+      if (isCorrect) {
+        badge.className = "flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+        badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Jawaban Tepat!';
+        pts.className = "text-xs font-bold text-emerald-400";
+      } else {
+        badge.className = "flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase bg-red-500/20 text-red-400 border border-red-500/40";
+        badge.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Kurang Tepat!';
+        pts.className = "text-xs font-bold text-red-400";
+      }
+
+      document.getElementById('knowledge-body').innerText = explanationText;
+      pts.innerText = pointsText;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeKnowledgeModal() {
+      playSound('click');
+      document.getElementById('modal-knowledge').classList.add('hidden');
+      document.getElementById('modal-knowledge').classList.remove('flex');
+
+      if (pendingNextCallback) {
+        pendingNextCallback();
+        pendingNextCallback = null;
+        return;
+      }
+
+      // Advance stage logic
+      gameState.questionIndex++;
+
+      if (gameState.currentStage === 1) {
+        if (gameState.questionIndex < stage1Questions.length) {
+          renderStage1Question();
+        } else {
+          loadStage(2);
+        }
+      } else if (gameState.currentStage === 2) {
+        if (gameState.questionIndex < stage2Missions.length) {
+          renderStage2Mission();
+        } else {
+          loadStage(3);
+        }
+      } else if (gameState.currentStage === 3) {
+        loadStage(4);
+      } else if (gameState.currentStage === 4) {
+        if (gameState.questionIndex < stage4Questions.length) {
+          renderStage4Question();
+        } else {
+          endGame(true);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       END GAME & CERTIFICATE SUMMARY
+       ========================================================================== */
+    function endGame(isVictory) {
+      clearInterval(gameState.timerInterval);
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-result').classList.remove('hidden');
+
+      document.getElementById('res-player-name').innerText = gameState.playerName;
+      document.getElementById('res-final-score').innerText = gameState.score.toLocaleString();
+      
+      const accuracy = gameState.totalQuestionsPlayed > 0 
+        ? Math.round((gameState.totalCorrect / gameState.totalQuestionsPlayed) * 100) 
+        : 0;
+      document.getElementById('res-accuracy').innerText = `${accuracy}%`;
+      document.getElementById('res-max-combo').innerText = `${gameState.maxCombo}x`;
+
+      const titleBadge = document.getElementById('res-title-badge');
+      const feedbackMsg = document.getElementById('res-feedback-msg');
+
+      if (isVictory) {
+        playSound('win');
+        triggerConfetti();
+        titleBadge.className = "text-xs font-bold text-amber-300 inline-block bg-amber-950/60 border border-amber-500/40 px-3 py-1 rounded-full mb-4";
+        titleBadge.innerText = "🏆 JURAGAN BATIK DIGITAL TOMINA ACADEMY";
+        feedbackMsg.innerText = "Selamat! Anda lulus dengan nilai sempurna dan siap mengarungi persaingan digital bisnis batik Nusantara!";
+      } else {
+        titleBadge.className = "text-xs font-bold text-red-300 inline-block bg-red-950/60 border border-red-500/40 px-3 py-1 rounded-full mb-4";
+        titleBadge.innerText = "🎗️ PESERTA SIMULASI BATIK";
+        feedbackMsg.innerText = "Usaha yang bagus! Tetap tingkatkan pemahaman tentang fotografi studio, storytelling motif, dan strategi Live medsos.";
+      }
+    }
+
+    /* Simple Particle Confetti Effect */
+    function triggerConfetti() {
+      const container = document.getElementById('confetti-holder');
+      container.innerHTML = '';
+      const colors = ['#F59E0B', '#1E40AF', '#DC2626', '#16A34A', '#FFFFFF'];
+
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.className = 'absolute w-2 h-2 rounded-full opacity-80';
+        p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = '-10px';
+        p.style.transition = `all ${2 + Math.random() * 2}s cubic-bezier(0.25, 1, 0.5, 1)`;
+        container.appendChild(p);
+
+        setTimeout(() => {
+          p.style.top = '100%';
+          p.style.transform = `scale(${Math.random() * 2}) rotate(${Math.random() * 360}deg)`;
+          p.style.opacity = '0';
+        }, 50);
+      }
+    }
+
+    // Initialize Page State
+    window.onload = function() {
+      // Audio ready on user click
+    };
+  </script>
+
+</body>
+</html>
